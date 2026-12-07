@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Te Amo Inmensamente. </title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#000;font-family:Georgia,serif;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+  h1{color:#fff;font-size:20px;margin-bottom:10px;letter-spacing:2px}
+  h1 span{color:#ff5da2}
+  .escena{width:94vw;max-width:420px;height:580px;background:#000;border-radius:24px;position:relative;overflow:hidden;box-shadow:0 0 40px rgba(255,80,160,.45);border:1px solid #222}
+  canvas{position:absolute;left:0;top:0;width:100%;height:100%}
+  #avisoSonido{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);z-index:20;background:rgba(255,46,138,.9);color:#fff;padding:8px 14px;border-radius:999px;font-size:12px;font-weight:bold;white-space:nowrap;box-shadow:0 0 18px rgba(255,46,138,.7);transition:opacity .5s;pointer-events:none}
+  #avisoSonido.oculto{opacity:0}
+  .muneco{position:absolute;left:12px;bottom:18px;width:110px;height:150px;z-index:5;pointer-events:none;opacity:0;transform:translateY(40px) scale(0.8);transition:opacity .8s ease, transform .8s cubic-bezier(.68,-0.55,.27,1.55)}
+  .muneco.show{opacity:1;transform:translateY(0) scale(1)}
+  .cabeza{width:78px;height:72px;background:#fff;border:3px solid #111;border-radius:50%;position:absolute;top:0;left:10px}
+  .ojo{width:7px;height:9px;background:#111;border-radius:50%;position:absolute;top:32px;animation:parpadeo 3.5s infinite}
+  .ojo.i{left:22px}.ojo.d{left:48px}
+  .boca{width:16px;height:8px;border:2.5px solid #111;border-top:none;border-radius:0 0 20px 20px;position:absolute;top:44px;left:30px}
+  .rubor{width:14px;height:9px;background:#ffb3c6;border-radius:50%;position:absolute;top:42px}
+  .rubor.i{left:8px}.rubor.d{left:56px}
+  .cuerpo{width:70px;height:70px;background:#fff;border:3px solid #111;border-radius:40px 40px 30px 30px;position:absolute;top:68px;left:14px}
+  .brazo{width:48px;height:16px;background:#fff;border:3px solid #111;border-radius:20px;position:absolute;top:82px;left:62px;transform:rotate(-18deg);transform-origin:left center}
+  .corazon-mano{position:absolute;top:58px;left:100px;font-size:26px;animation:flota 1.2s ease-in-out infinite}
+  @keyframes parpadeo{0%,92%,100%{transform:scaleY(1)}94%{transform:scaleY(0.1)}}
+  @keyframes flota{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-5px) scale(1.15)}}
+  .texto{position:absolute;bottom:24px;left:0;width:100%;text-align:center;z-index:6;opacity:0;transform:translateY(15px) scale(0.9);transition:all .8s ease;pointer-events:none;text-shadow:0 0 20px #ff5da2,0 0 40px #ff5da2}
+  .texto.show{opacity:1;transform:translateY(0) scale(1)}
+  .texto .l1{display:block;font-size:34px;font-weight:bold;color:#ffc2d9;letter-spacing:2px}
+  .texto .l2{display:block;font-size:30px;font-weight:bold;color:#fff;letter-spacing:1px;margin-top:2px}
+  .botones{margin-top:14px;display:flex;gap:10px}
+  button{border:none;padding:11px 18px;border-radius:999px;font-size:14px;font-weight:bold;cursor:pointer}
+  .btn-replay{background:#fff;color:#e93a6a}
+</style>
+</head>
+<body>
+<h1>Para ti <span>Amor De Mi Vida</span> ❤️</h1>
+
+<div class="escena" id="escena">
+  <canvas id="c"></canvas>
+
+  <!-- AQUI VA TU CANCION REAL -->
+  <audio id="musica" autoplay loop preload="auto" playsinline>
+    <source src="https://files.catbox.moe/meeyyj.mp3" type="audio/mpeg">
+    <source src="cancion.mp3" type="audio/mpeg">
+  </audio>
+
+  <div id="avisoSonido">♪ Mi Amor Toca la pantalla para escuchar❤️</div>
+
+  <div class="muneco" id="muneco">
+    <div class="cabeza">
+      <div class="ojo i"></div><div class="ojo d"></div>
+      <div class="rubor i"></div><div class="rubor d"></div>
+      <div class="boca"></div>
+    </div>
+    <div class="cuerpo"></div>
+    <div class="brazo"></div>
+    <div class="corazon-mano">💗</div>
+  </div>
+
+  <div class="texto" id="texto">
+    <span class="l1">TE AMO</span>
+    <span class="l2">Mi llaverito ♥</span>
+  </div>
+</div>
+
+<div class="botones">
+  <button class="btn-replay" onclick="reiniciar()">↻ Ver de nuevo</button>
+</div>
+
+<script>
+var audio = document.getElementById('musica');
+var aviso = document.getElementById('avisoSonido');
+var yaSono = false;
+function intentarSonar(){
+  audio.volume = 1; audio.muted = false;
+  var p = audio.play();
+  if(p !== undefined){
+    p.then(function(){ yaSono = true; aviso.classList.add('oculto'); }).catch(function(){});
+  }
+}
+intentarSonar();
+var intento = setInterval(function(){ if(yaSono){ clearInterval(intento); return; } intentarSonar(); }, 800);
+function activarPorToque(){ if(!yaSono) intentarSonar(); }
+document.addEventListener('click', activarPorToque);
+document.addEventListener('touchstart', activarPorToque);
+
+// ===== CORAZON NEON =====
+var canvas=document.getElementById('c');
+var ctx=canvas.getContext('2d');
+var texto=document.getElementById('texto');
+var muneco=document.getElementById('muneco');
+var W,H,CX,CY,S;
+function resize(){
+  W=canvas.width=canvas.offsetWidth;
+  H=canvas.height=canvas.offsetHeight;
+  CX=W/2; CY=H*0.40; S=Math.min(W,H)/31;
+}
+resize(); window.addEventListener('resize',resize);
+function heartXY(t, r){
+  var x=16*Math.pow(Math.sin(t),3);
+  var y=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);
+  return {x:CX + x*S*r, y:CY - y*S*r};
+}
+function colorPorY(y, ty){
+  if(ty < -0.25) return '#ff2e8a';
+  if(ty < 0.15) return '#ff5da2';
+  if(ty < 0.45) return '#b86bff';
+  return '#4dd8ff';
+}
+var N=2600; var parts=[]; var inicio=Date.now();
+function crear(){
+  parts=[];
+  for(var i=0;i<N;i++){
+    var esBorde = i < 600;
+    var t = Math.random()*Math.PI*2;
+    var r = esBorde ? 1 : Math.pow(Math.random(), 0.6);
+    var p = heartXY(t, r);
+    var ty = (p.y - CY) / (S*13);
+    parts.push({
+      sx: Math.random()*W, sy: Math.random()*H, tx: p.x, ty2: p.y,
+      size: esBorde ? Math.random()*1.4+0.8 : Math.random()*1.1+0.3, baseSize:0,
+      color: colorPorY(p.y, ty), esBorde: esBorde, delay: Math.random()*1.4,
+      ang: Math.random()*Math.PI*2, tw: Math.random()*6,
+      orbitR: Math.random()*4+1.5, orbitSpeed: Math.random()*1.2+0.4,
+      orbitPhase: Math.random()*Math.PI*2, floatAmp: Math.random()*3+1,
+      floatSpeed: Math.random()*1.5+0.5, pulseSpeed: Math.random()*2+1
+    });
+    parts[i].baseSize = parts[i].size;
+  }
+}
+crear();
+function reiniciar(){
+  inicio=Date.now();
+  texto.classList.remove('show');
+  muneco.classList.remove('show');
+  ctx.fillStyle='#000'; ctx.fillRect(0,0,W,H);
+  crear(); audio.currentTime = 0; intentarSonar();
+}
+function dibujarBordeNeon(now, latido){
+  ctx.save();
+  ctx.globalAlpha = now>4 ? 0.9 : 0;
+  ctx.strokeStyle = '#ff5da2'; ctx.lineWidth = 2.5;
+  ctx.shadowBlur = 25; ctx.shadowColor = '#ff2e8a';
+  ctx.beginPath();
+  for(var a=0;a<=200;a++){
+    var t=(a/200)*Math.PI*2;
+    var p=heartXY(t, 1);
+    var x=CX + (p.x-CX)*latido; var y=CY + (p.y-CY)*latido;
+    if(a===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  }
+  ctx.closePath(); ctx.stroke();
+  ctx.globalAlpha = now>4 ? 0.7 : 0;
+  ctx.strokeStyle = '#ffd1e8'; ctx.lineWidth = 1;
+  ctx.shadowBlur = 12; ctx.shadowColor = '#fff';
+  ctx.stroke(); ctx.restore();
+}
+function animate(){
+  var now=(Date.now()-inicio)/1000;
+  ctx.fillStyle='rgba(0,0,0,0.22)'; ctx.fillRect(0,0,W,H);
+  var latido = now>4.5 ? 1+Math.sin(now*3.2)*0.012 : 1;
+  dibujarBordeNeon(now, latido);
+  for(var i=0;i<parts.length;i++){
+    var p=parts[i];
+    var t = now - 0.6 - p.delay;
+    var prog = t/3.4; if(prog<0) prog=0; if(prog>1) prog=1;
+    prog = prog*prog*(3-2*prog);
+    var espiral = (1-prog)*140;
+    var ex = Math.cos(p.ang + now*2.2)*espiral;
+    var ey = Math.sin(p.ang + now*2.2)*espiral;
+    var x = p.sx + (p.tx - p.sx)*prog + ex*(1-prog);
+    var y = p.sy + (p.ty2 - p.sy)*prog + ey*(1-prog);
+    if(prog>=1){
+      var ox = Math.cos(now*p.orbitSpeed + p.orbitPhase) * p.orbitR;
+      var oy = Math.sin(now*p.orbitSpeed + p.orbitPhase) * p.orbitR;
+      var fy = Math.sin(now*p.floatSpeed + p.orbitPhase) * p.floatAmp;
+      x += ox; y += oy + fy;
+      x = CX + (x-CX)*latido; y = CY + (y-CY)*latido;
+    }
+    var alpha = prog>=1 ? 0.55+Math.abs(Math.sin(now*2.5+p.tw))*0.45 : 0.35+prog*0.6;
+    ctx.globalAlpha=alpha; ctx.fillStyle=p.color;
+    ctx.shadowBlur = p.esBorde ? 8 : 5; ctx.shadowColor=p.color;
+    var sizeAhora = p.baseSize;
+    if(prog>=1){ sizeAhora = p.baseSize * (0.75 + Math.abs(Math.sin(now*p.pulseSpeed + p.tw))*0.6); }
+    ctx.beginPath(); ctx.arc(x,y,sizeAhora,0,Math.PI*2); ctx.fill();
+  }
+  ctx.globalAlpha=1; ctx.shadowBlur=0;
+  if(now>5.2 && !muneco.classList.contains('show')) muneco.classList.add('show');
+  if(now>6.0 && !texto.classList.contains('show')) texto.classList.add('show');
+  requestAnimationFrame(animate);
+}
+animate();
+</script>
+</body>
+</html>
